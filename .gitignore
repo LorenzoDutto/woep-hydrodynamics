@@ -13,4 +13,3 @@ planning/
 # local dev preview config
 .claude/
 tools/exercise_defaults.txt
-matlab/data/

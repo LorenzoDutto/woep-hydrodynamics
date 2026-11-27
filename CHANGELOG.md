@@ -3,6 +3,10 @@
 All notable changes to the Floating Wind Hydrodynamics Lab are listed here.
 The project uses [semantic versioning](https://semver.org/): MAJOR.MINOR.PATCH.
 
+## 1.0.1
+### Removed
+- `matlab/` folder (offline scripts) and `tools/test_matlab.*`. The web tool in `docs/` is unchanged and needs no MATLAB.
+
 ## [1.0.0] - 2026-11-27
 
 First public release.

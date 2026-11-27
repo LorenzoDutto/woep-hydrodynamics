@@ -1,6 +1,6 @@
 # Floating Wind Hydrodynamics Lab
 
-**Version 1.0.0.** An interactive tool for the course **Wind and Ocean Energy Plants**. It belongs to the exercise on the hydrodynamics of floating offshore wind turbines and follows the hydrostatics exercise ([Floating Wind Hydrostatics Lab](https://github.com/LorenzoDutto/woep-hydrostatics)).
+**Version 1.0.1.** An interactive tool for the course **Wind and Ocean Energy Plants**. It belongs to the exercise on the hydrodynamics of floating offshore wind turbines and follows the hydrostatics exercise ([Floating Wind Hydrostatics Lab](https://github.com/LorenzoDutto/woep-hydrostatics)).
 
 Open the lab online: <https://lorenzodutto.github.io/woep-hydrodynamics/> (served from the `docs/` folder).
 
@@ -99,23 +99,7 @@ The web data in `docs/data/` are exported from the MATLAB files of the course by
 | `docs/js/app.js` | interface, figures, animations, exercises |
 | `docs/data/*.js` | data of the three platforms; `pressure_*.js` are loaded only when needed |
 | `docs/img/` | MOREnergy Lab logo: `logo-more.png` (web, 640 px) and `logo-more-full.png` (original) |
-| `matlab/` | corrected MATLAB scripts of the exercise (see below) |
 | `tools/` | MATLAB tools for the instructor (see below) |
-
-### MATLAB scripts (offline path)
-
-`matlab/` contains corrected copies of the scripts used in class. They use the same conventions, normalisation and damping as the web tool, and give the same numbers.
-
-| File | Content |
-|---|---|
-| `exercise_dynamics.m` | Exercises 1–3 (pitch RAO, natural period, time domain); complete the lines marked `% Complete` |
-| `Frequency_Domain_Analysis.m` | coupled and 1-DOF RAO of surge, heave and pitch |
-| `plot_HydrodynamicProperties.m` | A, B and \|F̂<sub>exc</sub>\| against the period |
-| `plot_RAO_pressure.m` | animation of the pressure on the hull |
-| `woep_load.m` | loads a platform and converts the data (the only place where this is done; the `.mat` files are not modified) |
-| `RAO_calc.m`, `PlotPressure.m` | helper functions |
-
-The `.mat` files (`Semisub.mat`, `Spar.mat`, `Barge.mat`) are not distributed with this repository. Put them in `matlab/data/` and run the scripts from the `matlab` folder. `tools/test_matlab.m` runs the four scripts and checks them against the web solver.
 
 ### For instructors
 
@@ -125,7 +109,6 @@ The tools in `tools/` need the `.mat` files of the course, which are not in this
 matlab -batch "addpath tools; inspect_data"      % data checks -> tools/inspect_report.txt
 matlab -batch "addpath tools; export_data"       % writes docs/data/*.js
 matlab -batch "addpath tools; test_solver"       % reference results -> tools/ref_solver.js
-matlab -batch "addpath tools; test_matlab"       % checks of the corrected scripts in matlab/
 ```
 
 Then open `tools/test_solver.html` in a browser. It compares `hydro.js` with the MATLAB reference (tolerance 10⁻⁶) and lists the physical sanity checks. `tools/serve.ps1` is a small local web server for development; students do not need it.
