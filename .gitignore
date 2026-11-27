@@ -1,0 +1,16 @@
+# MATLAB / OS clutter
+*.asv
+*.m~
+__pycache__/
+.DS_Store
+Thumbs.db
+# large source data and mesh tooling stay out of the public repo unless decided otherwise
+*.mat
+*.step
+
+# planning notes contain exam answers: kept local until the solutions policy is decided
+planning/
+# local dev preview config
+.claude/
+tools/exercise_defaults.txt
+matlab/data/

@@ -1,0 +1,199 @@
+<!doctype html>
+<!--
+  Floating Wind Hydrodynamics Lab - interactive tool (semisubmersible, spar, barge)
+  Wind and Ocean Energy Plants - exercise on the hydrodynamics of floating offshore wind turbines
+
+  Open this file in any recent browser (Chrome, Firefox, Edge, Safari).
+  No internet connection and no installation are needed: everything runs locally.
+
+  Files:
+    index.html        -> page layout (this file)
+    css/style.css     -> appearance
+    js/hydro.js       -> numerics only (interpolation, 6x6 solver, natural periods, waves)
+    js/plots.js       -> SVG line plots
+    js/app.js         -> user interface, figures, exercises
+    data/*.js         -> data of the three platforms (exported from the MATLAB files)
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Floating Wind Hydrodynamics Lab</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>Floating Wind Hydrodynamics Lab</h1>
+    <div class="seg" id="platformSwitch" role="group" aria-label="Platform">
+      <button type="button" data-p="semisub" class="active">Semisub</button><button type="button" data-p="spar">Spar</button><button type="button" data-p="barge">Barge</button>
+    </div>
+    <p class="subtitle">Regular head waves, linear potential flow: from A(ω), B(ω) and F̂<sub>exc</sub> to the motions of the floater.</p>
+    <div class="topbar-actions"><button id="resetBtn" class="btn">Reset</button>
+      <div class="brand" title="Developed by MOREnergy Lab"><span>Developed by</span><a href="https://morenergylab.polito.it/" target="_blank" rel="noopener noreferrer" title="MOREnergy Lab website (opens in a new tab)"><img src="img/logo-more.png" alt="MOREnergy Lab, Marine Offshore Renewable Energy Lab" width="74" height="35"></a></div></div>
+  </header>
+  <nav class="tabs" id="tabs" role="tablist">
+    <button data-tab="conv">Conventions</button>
+    <button data-tab="coef" class="active">Hydrodynamic coefficients<span class="exn">Ex 0</span></button>
+    <button data-tab="rao">RAO<span class="exn">Ex 1</span></button>
+    <button data-tab="tn">Natural periods<span class="exn">Ex 2</span></button>
+    <button data-tab="time">Time domain<span class="exn">Ex 3</span></button>
+    <button data-tab="cmp">Compare platforms<span class="exn">Ex 4</span></button>
+  </nav>
+
+  <main class="layout">
+    <!-- ======================= CONTROLS ======================= -->
+    <aside class="controls" id="controls">
+      <details class="group" open>
+        <summary>Regular wave</summary>
+        <div class="group-body">
+          <div class="ctrl">
+            <div class="ctrl-head"><label for="Tnum">Period <span class="sym">T</span></label><span class="ctrl-val"><input type="number" id="Tnum" min="3" max="30" step="0.1"><span class="unit">s</span></span></div>
+            <input type="range" id="Trange" min="3" max="30" step="0.05" aria-label="Wave period">
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-head"><label for="Hnum">Height <span class="sym">H</span></label><span class="ctrl-val"><input type="number" id="Hnum" min="0.1" max="20" step="0.1"><span class="unit">m</span></span></div>
+            <input type="range" id="Hrange" min="0.5" max="15" step="0.5" aria-label="Wave height">
+          </div>
+          <table class="small-table" id="waveTable"></table>
+          <p class="hint" id="waveNote"></p>
+        </div>
+      </details>
+      <details class="group" open>
+        <summary>Display</summary>
+        <div class="group-body">
+          <div class="row-inline"><span>x-axis</span>
+            <div class="seg seg-small" id="xAxisSwitch"><button type="button" data-x="T" class="active">period T</button><button type="button" data-x="w">frequency ω</button></div></div>
+          <div style="margin-top:6px"><label for="band0">Wave band (indicative)</label></div>
+          <div class="row-inline band-row"><input type="number" id="band0" min="1" max="30" step="0.5" aria-label="wave band, lower period"><span>–</span><input type="number" id="band1" min="1" max="40" step="0.5" aria-label="wave band, upper period"><span class="unit">s</span></div>
+        </div>
+      </details>
+      <details class="group">
+        <summary>About the data</summary>
+        <div class="group-body hint" id="aboutData"></div>
+      </details>
+    </aside>
+
+    <!-- ======================= OUTPUT ======================= -->
+    <section class="output" id="output">
+      <div id="messages" class="messages" aria-live="polite"></div>
+
+      <!-- ---------- Conventions ---------- -->
+      <div class="tabpane" id="pane-conv">
+        <div class="tab-head"><h2>Conventions</h2></div>
+        <div class="conv-grid">
+          <figure class="fig"><figcaption><span class="cap">Frame, degrees of freedom and wave direction (side view)</span></figcaption><svg id="convSketch" role="img" aria-label="Frame and degrees of freedom"></svg></figure>
+          <div class="table-wrap conv-text">
+            <h3>Frame and signs</h3>
+            <p>Earth-fixed frame, origin O at the still water level (SWL) on the axis of the undisplaced platform. x points downwind, z up, y completes a right-handed frame (into the page in the side view). M, A, B, K and F̂<sub>exc</sub> all refer to O.</p>
+            <p>ξ<sub>1</sub> … ξ<sub>6</sub>: surge, sway, heave, roll, pitch, yaw. Rotations are right-handed about the global axes, so <b>positive pitch tilts the tower top downwind</b>. Motions are small, so the order of the rotations does not matter at first order.</p>
+            <h3>Waves and phase reference</h3>
+            <p>Head waves only: the wave travels along +x (heading β = 0), perpendicular to the rotor plane, and meets the rotor side first. At O: ζ(t) = ζ<sub>a</sub> cos ωt = Re{ζ<sub>a</sub> e<sup>iωt</sup>}, H = 2ζ<sub>a</sub>. Every phase φ<sub>j</sub> is measured from ζ(t) at O: φ<sub>j</sub> &gt; 0 means that ξ<sub>j</sub> reaches its maximum <i>before</i> the wave crest passes O (it leads).</p>
+            <h3>Validity</h3>
+            <p>Linear potential flow, small wave steepness, small motions, steady-state harmonic response. The damping is the radiation damping B(ω) plus a constant linear damping B<sub>lin</sub> (lindrag of the data files), which keeps the resonant peaks finite.</p>
+          </div>
+        </div>
+        <div class="tables">
+          <div class="table-wrap"><h3>Symbols</h3><table id="symTable"></table></div>
+          <div class="table-wrap"><h3>Equations used in the tool</h3><div id="eqList"></div></div>
+        </div>
+      </div>
+
+      <!-- ---------- Hydrodynamic coefficients ---------- -->
+      <div class="tabpane active" id="pane-coef">
+        <div class="tab-head"><h2>Hydrodynamic coefficients</h2>
+          <div class="seg seg-small" id="coefDof"></div>
+          <label class="check"><input type="checkbox" id="coefCoupling"> surge–pitch coupling A<sub>15</sub>, B<sub>15</sub></label>
+          <label class="check"><input type="checkbox" id="coefOverlay"> overlay the three platforms</label></div>
+        <div id="coefCards" class="cards"></div>
+        <div class="figs four">
+          <figure class="fig"><figcaption><span class="cap" id="capA"></span></figcaption><svg id="plotA"></svg></figure>
+          <figure class="fig"><figcaption><span class="cap" id="capB"></span></figcaption><svg id="plotB"></svg></figure>
+          <figure class="fig"><figcaption><span class="cap" id="capF"></span></figcaption><svg id="plotF"></svg></figure>
+          <figure class="fig"><figcaption><span class="cap" id="capP"></span></figcaption><svg id="plotP"></svg></figure>
+        </div>
+        <div class="table-wrap notes" id="coefNotes"></div>
+        <div id="ex0"></div>
+      </div>
+
+      <!-- ---------- RAO ---------- -->
+      <div class="tabpane" id="pane-rao">
+        <div class="tab-head"><h2>Response amplitude operator</h2>
+          <div class="seg seg-small" id="raoDof"></div>
+          <label class="check"><input type="checkbox" id="raoCoupled" checked> coupled 6×6 (E1)</label>
+          <label class="check"><input type="checkbox" id="raoSingle" checked> 1-DOF (E2)</label>
+          <label class="check"><input type="checkbox" id="raoOverlay"> overlay the three platforms</label>
+          <span class="eq">(E1) D(ω) Ξ̂ = ζ<sub>a</sub> F̂<sub>exc</sub> · (E2) Ξ̂<sub>j</sub> = ζ<sub>a</sub> F̂<sub>exc,j</sub> / D<sub>jj</sub>(ω)</span></div>
+        <div id="raoCards" class="cards"></div>
+        <div class="figs two">
+          <figure class="fig"><figcaption><span class="cap" id="capRaoM"></span><button class="fs-btn" title="Full screen">⛶</button></figcaption><svg id="plotRaoM"></svg></figure>
+          <figure class="fig"><figcaption><span class="cap" id="capRaoP"></span><button class="fs-btn" title="Full screen">⛶</button></figcaption><svg id="plotRaoP"></svg></figure>
+        </div>
+        <div id="ex1"></div>
+      </div>
+
+      <!-- ---------- Natural periods ---------- -->
+      <div class="tabpane" id="pane-tn">
+        <div class="tab-head"><h2>Natural periods</h2>
+          <span class="eq">(E4) T<sub>j</sub> = 2π √[(M<sub>jj</sub> + A<sub>jj</sub>(ω<sub>j</sub>)) / K<sub>jj</sub>] · (E5) |RAO<sub>j</sub>(ω<sub>j</sub>)| ≈ |F̂<sub>exc,j</sub>| / (ω<sub>j</sub> [B<sub>jj</sub> + B<sub>lin,jj</sub>])</span></div>
+        <div class="table-wrap hint" id="tnLocked">The natural periods (this table, the damping-limited peaks, the markers in the RAO plots and the rows of the Compare table) appear once you have answered all the questions of Exercise 2 below (correctly or after three attempts). <button class="btn btn-small btn-ghost" id="tnShow">Show them now</button></div>
+        <div id="tnResults" hidden>
+        <div class="table-wrap"><table id="tnTable"></table><p class="hint" id="tnNotes"></p></div>
+        <div class="table-wrap"><h3>Damping-limited peak (E5)</h3><table id="e5Table"></table><p class="hint">Radiation damping B<sub>jj</sub> at the natural period plus the constant linear damping B<sub>lin,jj</sub>. The coupled RAO peak can differ: the couplings and the frequency dependence of A, B and F̂<sub>exc</sub> are not in (E5).</p></div>
+        </div>
+        <div id="ex2"></div>
+      </div>
+
+      <!-- ---------- Time domain ---------- -->
+      <div class="tabpane" id="pane-time">
+        <div class="tab-head"><h2>Back to the time domain</h2>
+          <div class="seg seg-small" id="timeDof"></div>
+          <span class="eq">(E3) ξ<sub>j</sub>(t) = ζ<sub>a</sub> |RAO<sub>j</sub>| cos(ωt + φ<sub>j</sub>)</span></div>
+        <div class="tab-head"><span class="hint">Pressure on the hull:</span>
+          <label class="check"><input type="checkbox" id="pInc" checked> incident</label>
+          <label class="check"><input type="checkbox" id="pDif" checked> diffraction</label>
+          <label class="check"><input type="checkbox" id="pRad" checked> radiation</label>
+          <label class="check"><input type="checkbox" id="pHs"> hydrostatic −ρgz</label>
+          <span class="hint">(none ticked: plain hull)</span></div>
+        <div id="timeCards" class="cards"></div>
+        <div class="figs two">
+          <figure class="fig"><figcaption><span class="cap" id="capTime"></span></figcaption><svg id="plotTime"></svg></figure>
+          <figure class="fig"><figcaption><span class="cap" id="capAnim"></span><button class="fs-btn" title="Full screen">⛶</button></figcaption><div class="canvas-box anim-box"><canvas id="animCanvas"></canvas><svg id="animSvg"></svg></div></figure>
+        </div>
+        <div class="player" id="timePlayer"></div>
+        <div class="table-wrap notes" id="timeNotes"></div>
+        <div id="ex3"></div>
+      </div>
+
+      <!-- ---------- Compare platforms ---------- -->
+      <div class="tabpane" id="pane-cmp">
+        <div class="tab-head"><h2>Compare the three platforms</h2>
+          <button class="btn btn-small" id="cmpSet">Set T = 10 s, H = 5 m</button><span class="hint" id="cmpWave"></span></div>
+        <div class="tables">
+          <div class="table-wrap"><h3>Motion amplitudes ζ<sub>a</sub>|RAO<sub>j</sub>| (coupled) and natural periods</h3><table id="cmpTable"></table></div>
+          <div class="table-wrap"><h3>Amplitudes</h3><div class="bars3"><svg id="cmpBar0"></svg><svg id="cmpBar1"></svg><svg id="cmpBar2"></svg></div></div>
+        </div>
+        <div class="figs three">
+          <figure class="fig"><figcaption><span class="cap">Semisub: pressure (Pa)</span></figcaption><div class="canvas-box"><canvas id="cmpP0"></canvas></div></figure>
+          <figure class="fig"><figcaption><span class="cap">Spar: pressure (Pa)</span></figcaption><div class="canvas-box"><canvas id="cmpP1"></canvas></div></figure>
+          <figure class="fig"><figcaption><span class="cap">Barge: pressure (Pa)</span></figcaption><div class="canvas-box"><canvas id="cmpP2"></canvas></div></figure>
+        </div>
+        <div class="player" id="cmpPlayer"></div>
+        <div id="ex4"></div>
+        <details class="exercise" id="conclusions">
+          <summary>Your conclusions (kept only in this browser)</summary>
+          <div class="ex-body one-col" id="conclBody"></div>
+        </details>
+      </div>
+
+      <footer class="foot" id="foot"></footer>
+    </section>
+  </main>
+
+  <script src="js/hydro.js"></script>
+  <script src="js/plots.js"></script>
+  <script src="data/semisub.js"></script>
+  <script src="data/spar.js"></script>
+  <script src="data/barge.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

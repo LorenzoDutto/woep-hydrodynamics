@@ -1,0 +1,430 @@
+WOEP hydrodynamics: data inspection report
+Generated 2026-11-24 14:24 with MATLAB 9.13.0.2553342 (R2022b) Update 9
+Data folder: ../Exercise_OffshoreStructures
+
+0. Data layout
+==============
+Semisub  h =   100 m, rho = 1025, g = 9.80665, beta = [0 45 90] deg, Nw = 50
+         w ascending: 1 (w(1) = 0.2094 rad/s, T(1) = 30.0 s; T(end) = 3.0 s). Pressure.w == hydro.w: 1
+         dT = 0.5510 s constant: 1 (uniform in T, not in w)
+         max|Fexc-(Ffk+Fsc)|/max|Fexc| = 4.9e-07; ex_re/ex_im == real/imag(Fexc): 1
+         max|K-(K_hydro+Kg+K_moor)| = 1.2e-07; diag K_moor = [8.31e+04 8.31e+04 0 0 0 4.32e+08]
+         m = 1.5858e+07 kg, rho*V0 = 1.5858e+07 kg (ratio 1.00000); z_G = 3.597 m; z_B = -11.431 m
+         M_15 = 5.7045e+07 = m z_G (5.7045e+07); M_55 = 4.2784e+10; I_yy,G + m(x_G^2+z_G^2) = 4.2784e+10
+         lindrag diag = [1e+06 1e+06 1e+06 1e+09 1e+09 1e+09]; viscdrag all zero: 1
+Spar     h =   200 m, rho = 1025, g = 9.80665, beta = [0 45 90] deg, Nw = 50
+         w ascending: 1 (w(1) = 0.2094 rad/s, T(1) = 30.0 s; T(end) = 3.0 s). Pressure.w == hydro.w: 1
+         dT = 0.5510 s constant: 1 (uniform in T, not in w)
+         max|Fexc-(Ffk+Fsc)|/max|Fexc| = 6.1e-07; ex_re/ex_im == real/imag(Fexc): 1
+         max|K-(K_hydro+Kg+K_moor)| = 0.0e+00; diag K_moor = [8.31e+04 8.31e+04 0 0 0 4.32e+08]
+         m = 2.1639e+07 kg, rho*V0 = 2.1639e+07 kg (ratio 1.00000); z_G = -71.599 m; z_B = -52.500 m
+         M_15 = -1.5494e+09 = m z_G (-1.5494e+09); M_55 = 1.9959e+11; I_yy,G + m(x_G^2+z_G^2) = 1.9959e+11
+         lindrag diag = [1e+06 1e+06 1e+06 1e+09 1e+09 1e+09]; viscdrag all zero: 1
+Barge    h =   100 m, rho = 1025, g = 9.80665, beta = [0 45 90] deg, Nw = 50
+         w ascending: 1 (w(1) = 0.2094 rad/s, T(1) = 30.0 s; T(end) = 3.0 s). Pressure.w == hydro.w: 1
+         dT = 0.5510 s constant: 1 (uniform in T, not in w)
+         max|Fexc-(Ffk+Fsc)|/max|Fexc| = 7.0e-07; ex_re/ex_im == real/imag(Fexc): 1
+         max|K-(K_hydro+Kg+K_moor)| = 2.4e-07; diag K_moor = [8.31e+04 8.31e+04 0 0 0 4.32e+08]
+         m = 1.9401e+07 kg, rho*V0 = 1.9401e+07 kg (ratio 1.00000); z_G = 8.224 m; z_B = -3.500 m
+         M_15 = 1.5956e+08 = m z_G (1.5956e+08); M_55 = 3.4289e+10; I_yy,G + m(x_G^2+z_G^2) = 3.4289e+10
+         lindrag diag = [1e+06 1e+06 1e+06 1e+09 1e+09 1e+09]; viscdrag all zero: 1
+
+1. Time convention
+==================
+Long-period check at T = 30 s, beta = 0, as stored (no conjugation):
+              F_FK,1 / |F_FK,1|    F_exc,1 / |F_exc,1|  F_exc,3 / (rho g Awp)
+Semisub      -0.001     -1.000i     -0.018     -1.000i      0.723     -0.006i
+Spar         -0.000     -1.000i      0.001     -1.000i      0.651     -0.001i
+Barge         0.000     -1.000i      0.002     -1.000i      0.871     -0.031i
+Expected for e^{-iwt} with the wave travelling to +x: F_FK,1 ~ -i|F| (force leads zeta by 90 deg),
+heave ~ +rho g Awp (real, positive) in both conventions.
+
+Independent check by integrating the pressures over the Nemoh panels (Pressure.XYZ, 4 vertices per panel).
+Semisub  panels 1707 (triangles 1707); normals flipped to point into the fluid: 0
+         sum z n_z dS = 15252.6 m3 vs V0 = 15470.8 (ratio 0.9859); -sum n_z dS = 493.7 m2 vs A_wp = 511.3 (ratio 0.9656)
+         pressure identical on the 4 rows of each panel (max rel. spread): 0.0e+00
+Spar     panels 1377 (triangles 1377); normals flipped to point into the fluid: 0
+         sum z n_z dS = 20732.2 m3 vs V0 = 21111.5 (ratio 0.9820); -sum n_z dS = 196.5 m2 vs A_wp = 201.1 (ratio 0.9774)
+         pressure identical on the 4 rows of each panel (max rel. spread): 0.0e+00
+Barge    panels 902 (triangles 902); normals flipped to point into the fluid: 0
+         sum z n_z dS = 18928.0 m3 vs V0 = 18928.0 (ratio 1.0000); -sum n_z dS = 2704.0 m2 vs A_wp = 2704.0 (ratio 1.0000)
+         pressure identical on the 4 rows of each panel (max rel. spread): 0.0e+00
+
+(a) Froude-Krylov force from the analytic incident pressure, F = -sum p_I N dS, vs hydro.Ffk.
+    p_I = rho g Z(z) e^{s i k chi}, chi = x cos(beta) + y sin(beta), Z = cosh(k(z+h))/cosh(kh), finite-depth k.
+    s = +1 is the phasor of e^{-iwt} with the wave going to +chi; s = -1 that of e^{+iwt}.
+          T (s)   beta         err s=+1         err s=-1   err conj(s=+1)
+Semisub    30.0      0        2.638e-06        1.979e+00        1.979e+00
+Semisub    30.0     45        3.449e-06        1.959e+00        1.959e+00
+Semisub    30.0     90        7.316e-06        2.000e+00        2.000e+00
+Semisub    23.4      0        2.301e-06        1.961e+00        1.961e+00
+Semisub    23.4     45        4.506e-06        1.923e+00        1.923e+00
+Semisub    23.4     90        4.237e-06        2.000e+00        2.000e+00
+Semisub    16.8      0        3.202e-06        1.888e+00        1.888e+00
+Semisub    16.8     45        2.104e-06        1.793e+00        1.793e+00
+Semisub    16.8     90        3.309e-06        2.000e+00        2.000e+00
+Semisub     9.6      0        2.010e-06        1.846e+00        1.846e+00
+Semisub     9.6     45        1.969e-06        1.999e+00        1.999e+00
+Semisub     9.6     90        1.816e-06        2.000e+00        2.000e+00
+Semisub     3.0      0        1.803e-05        8.733e-01        8.733e-01
+Semisub     3.0     45        1.994e-06        1.974e+00        1.974e+00
+Semisub     3.0     90        5.030e-06        2.000e+00        2.000e+00
+Spar       30.0      0        1.238e-05        2.000e+00        2.000e+00
+Spar       30.0     45        8.871e-06        2.000e+00        2.000e+00
+Spar       30.0     90        5.432e-06        2.000e+00        2.000e+00
+Spar       23.4      0        3.025e-06        2.000e+00        2.000e+00
+Spar       23.4     45        1.199e-05        2.000e+00        2.000e+00
+Spar       23.4     90        1.505e-05        2.000e+00        2.000e+00
+Spar       16.8      0        5.595e-07        2.000e+00        2.000e+00
+Spar       16.8     45        1.959e-06        2.000e+00        2.000e+00
+Spar       16.8     90        4.553e-06        2.000e+00        2.000e+00
+Spar        9.6      0        2.115e-06        2.000e+00        2.000e+00
+Spar        9.6     45        1.734e-06        2.000e+00        2.000e+00
+Spar        9.6     90        7.166e-07        2.000e+00        2.000e+00
+Spar        3.0      0        2.020e-06        2.000e+00        2.000e+00
+Spar        3.0     45        1.764e-06        2.000e+00        2.000e+00
+Spar        3.0     90        2.508e-06        2.000e+00        2.000e+00
+Barge      30.0      0        7.820e-07        2.000e+00        2.000e+00
+Barge      30.0     45        5.556e-07        2.000e+00        2.000e+00
+Barge      30.0     90        4.702e-07        2.000e+00        2.000e+00
+Barge      23.4      0        3.934e-07        2.000e+00        2.000e+00
+Barge      23.4     45        5.100e-07        2.000e+00        2.000e+00
+Barge      23.4     90        7.276e-07        2.000e+00        2.000e+00
+Barge      16.8      0        4.941e-07        2.000e+00        2.000e+00
+Barge      16.8     45        3.568e-07        2.000e+00        2.000e+00
+Barge      16.8     90        3.707e-07        2.000e+00        2.000e+00
+Barge       9.6      0        1.551e-06        2.000e+00        2.000e+00
+Barge       9.6     45        1.255e-06        2.000e+00        2.000e+00
+Barge       9.6     90        6.916e-07        2.000e+00        2.000e+00
+Barge       3.0      0        4.116e-06        2.000e+00        2.000e+00
+Barge       3.0     45        2.451e-06        2.000e+00        2.000e+00
+Barge       3.0     90        4.254e-06        2.000e+00        2.000e+00
+    err = max over DOF j of |F_j - Ffk_j| / max(|Ffk_j|, per-type scale); see relerr().
+
+(b) Radiation force from p_R: f_jk = -sum p_R,k N_j dS, compared with the candidates
+    V1 = i w A - B (per unit velocity, e^{-iwt}), V2 = -i w A - B (per unit velocity, e^{+iwt}),
+    X1 = w^2 A + i w B (per unit displacement, e^{-iwt}), X2 = w^2 A - i w B (per unit displacement, e^{+iwt}).
+    "same" = p_R at the same frequency index as A, B; "rev" = reversed index (as in PlotPressure.m).
+          T (s) order         V1         V2         X1         X2
+Semisub    30.0  same  8.428e+00  1.043e+01  4.499e+01  4.506e+01
+Semisub    30.0   rev  2.684e-04  2.000e+00  4.878e+00  4.945e+00
+Semisub    23.4  same  1.957e+00  3.953e+00  1.110e+01  1.110e+01
+Semisub    23.4   rev  2.659e-04  2.000e+00  3.854e+00  3.905e+00
+Semisub    16.8  same  3.753e-02  2.038e+00  2.945e+00  2.956e+00
+Semisub    16.8   rev  2.693e-04  2.000e+00  2.851e+00  2.865e+00
+Semisub     9.6  same  6.624e-01  1.395e+00  1.132e+00  1.234e+00
+Semisub     9.6   rev  8.432e-04  1.997e+00  1.828e+00  1.987e+00
+Semisub     3.0  same  8.940e-01  1.159e+00  1.003e+00  1.012e+00
+Semisub     3.0   rev  1.279e-03  2.000e+00  1.108e+00  1.204e+00
+Spar       30.0  same  8.876e+00  1.088e+01  4.716e+01  4.716e+01
+Spar       30.0   rev  3.425e-05  2.000e+00  4.878e+00  4.882e+00
+Spar       23.4  same  1.484e+00  3.475e+00  9.362e+00  9.371e+00
+Spar       23.4   rev  3.423e-05  2.000e+00  3.854e+00  3.864e+00
+Spar       16.8  same  3.559e-02  2.035e+00  2.942e+00  2.974e+00
+Spar       16.8   rev  3.413e-05  2.000e+00  2.851e+00  2.883e+00
+Spar        9.6  same  5.989e-01  1.416e+00  1.180e+00  1.224e+00
+Spar        9.6   rev  3.391e-05  2.000e+00  1.828e+00  1.972e+00
+Spar        3.0  same  8.987e-01  1.114e+00  1.001e+00  1.002e+00
+Spar        3.0   rev  2.798e-04  2.000e+00  1.108e+00  1.118e+00
+Barge      30.0  same  7.823e+00  9.823e+00  4.213e+01  4.214e+01
+Barge      30.0   rev  7.375e-04  2.000e+00  4.878e+00  5.423e+00
+Barge      23.4  same  1.377e+00  3.333e+00  8.977e+00  8.997e+00
+Barge      23.4   rev  7.507e-04  2.000e+00  3.854e+00  4.420e+00
+Barge      16.8  same  3.742e-02  2.036e+00  2.948e+00  3.513e+00
+Barge      16.8   rev  7.954e-04  1.999e+00  2.851e+00  3.450e+00
+Barge       9.6  same  5.866e-01  1.501e+00  1.310e+00  1.775e+00
+Barge       9.6   rev  9.648e-04  1.962e+00  1.828e+00  2.371e+00
+Barge       3.0  same  8.867e-01  1.151e+00  1.026e+00  1.026e+00
+Barge       3.0   rev  2.810e-04  2.000e+00  1.108e+00  1.108e+00
+
+(c) Diffraction force from p_D: F = -sum p_D N dS vs hydro.Fsc, with the reversed index found in (b).
+          T (s)   beta       vs Fsc      vs conj      vs Fexc  vs Fsc (same)
+Semisub    30.0      0    1.185e-06    1.998e+00    1.627e+00      8.455e-01
+Semisub    30.0     45    1.192e-06    1.997e+00    1.583e+00      4.833e+00
+Semisub    30.0     90    1.906e-06    2.000e+00    1.678e+00      1.781e+00
+Semisub    23.4      0    1.388e-06    1.997e+00    1.800e+00      5.186e+00
+Semisub    23.4     45    1.236e-06    1.988e+00    1.693e+00      5.252e+00
+Semisub    23.4     90    1.598e-06    2.000e+00    1.950e+00      5.290e+00
+Semisub    16.8      0    6.622e-07    1.994e+00    2.215e+00      7.389e-02
+Semisub    16.8     45    1.160e-06    1.992e+00    1.794e+00      7.362e-02
+Semisub    16.8     90    8.152e-07    2.000e+00    2.472e+00      7.395e-02
+Semisub     9.6      0    6.096e-07    1.986e+00    4.903e-01      8.417e-01
+Semisub     9.6     45    6.127e-07    1.965e+00    5.054e-01      9.139e-01
+Semisub     9.6     90    1.432e-06    1.984e+00    5.307e-01      9.185e-01
+Semisub     3.0      0    5.769e-06    1.872e+00    8.767e-01      5.215e+00
+Semisub     3.0     45    1.652e-06    1.233e+00    9.515e-01      2.789e+00
+Semisub     3.0     90    1.752e-06    3.101e-01    8.181e-01      1.293e+00
+Spar       30.0      0    8.360e-07    2.000e+00    6.982e-01      1.095e+00
+Spar       30.0     45    4.275e-07    2.000e+00    9.873e-01      1.103e+00
+Spar       30.0     90    4.760e-07    2.000e+00    6.983e-01      1.096e+00
+Spar       23.4      0    5.539e-07    2.000e+00    4.980e-01      8.793e-01
+Spar       23.4     45    9.034e-07    2.000e+00    5.828e-01      8.803e-01
+Spar       23.4     90    3.924e-07    2.000e+00    4.981e-01      8.799e-01
+Spar       16.8      0    8.015e-07    2.000e+00    4.886e-01      2.903e-02
+Spar       16.8     45    5.905e-07    2.000e+00    4.885e-01      2.904e-02
+Spar       16.8     90    6.044e-07    2.000e+00    4.886e-01      2.904e-02
+Spar        9.6      0    1.092e-06    1.967e+00    4.631e-01      4.764e-01
+Spar        9.6     45    5.646e-07    1.967e+00    4.630e-01      4.767e-01
+Spar        9.6     90    5.101e-07    1.967e+00    4.631e-01      4.766e-01
+Spar        3.0      0    2.010e-06    1.059e+00    9.323e-01      1.194e+02
+Spar        3.0     45    1.290e-06    9.685e-01    8.192e-01      1.100e+02
+Spar        3.0     90    2.275e-06    9.473e-01    8.480e-01      1.154e+02
+Barge      30.0      0    1.316e-06    1.999e+00    1.106e+00      1.155e+00
+Barge      30.0     45    8.009e-07    1.999e+00    1.106e+00      9.690e-01
+Barge      30.0     90    1.135e-06    1.999e+00    1.106e+00      1.156e+00
+Barge      23.4      0    6.538e-07    1.983e+00    1.178e+00      4.083e+01
+Barge      23.4     45    1.762e-06    1.984e+00    1.178e+00      3.834e+01
+Barge      23.4     90    1.498e-06    1.983e+00    1.178e+00      4.092e+01
+Barge      16.8      0    3.058e-06    1.913e+00    1.364e+00      3.317e-01
+Barge      16.8     45    3.433e-06    1.905e+00    1.363e+00      3.313e-01
+Barge      16.8     90    1.035e-06    1.913e+00    1.363e+00      3.309e-01
+Barge       9.6      0    5.838e-07    1.994e+00    1.866e+00      1.025e+00
+Barge       9.6     45    7.953e-07    1.998e+00    1.866e+00      1.026e+00
+Barge       9.6     90    5.758e-07    1.994e+00    1.864e+00      1.025e+00
+Barge       3.0      0    1.815e-06    1.172e+00    8.731e-01      2.833e+00
+Barge       3.0     45    3.537e-06    1.262e+00    7.913e-01      2.919e+01
+Barge       3.0     90    7.551e-07    1.170e+00    8.721e-01      2.834e+00
+    => if "vs Fsc" is small: p_D is the diffraction (scattering) pressure per unit zeta_a, e^{-iwt}, and the
+       pressure arrays are stored with the frequency index reversed with respect to Pressure.w and hydro.w.
+
+(d) After conjugation (e^{+iwt}), phase of F_FK,1 and F_exc,3 at T = 30 s, beta = 0 (relative to zeta at O):
+Semisub  angle(conj F_FK,1) =  +90.06 deg (expect +90); angle(conj F_exc,1) =  +91.02 deg; angle(conj F_exc,3) =   +0.46 deg (expect ~0)
+Spar     angle(conj F_FK,1) =  +90.00 deg (expect +90); angle(conj F_exc,1) =  +89.94 deg; angle(conj F_exc,3) =   +0.09 deg (expect ~0)
+Barge    angle(conj F_FK,1) =  +90.00 deg (expect +90); angle(conj F_exc,1) =  +89.90 deg; angle(conj F_exc,3) =   +2.07 deg (expect ~0)
+
+(e) Effect of mixing conventions (data in e^{-iwt}, solve with +i w B, as RAO_calc.m and exercise_dynamics.m):
+    beta = 0, coupled 6x6, surge/heave/pitch. Two measures over the 50 Nemoh periods:
+    "loc" = max | |RAO_mixed|/|RAO_correct| - 1 | where |RAO_correct| > 10% of its max over T;
+    "pk"  = max | |RAO_mixed| - |RAO_correct| | / max_T |RAO_correct|  (error relative to the curve peak).
+    The phase is reversed in every case (phi_mixed ~ -phi_correct at long periods).
+Semisub  lindrag           | surge loc   4.1% (T=27.2) pk   3.8% (T=27.2) | heave loc   0.9% (T=26.7) pk   0.6% (T=26.7) | pitch loc   4.5% (T=19.5) pk   2.3% (T=26.7)
+Semisub  Bv x0.01 (FDA.m)  | surge loc   1.9% (T= 8.5) pk   0.2% (T= 8.5) | heave loc   0.0% (T=26.7) pk   0.0% (T=26.7) | pitch loc   0.3% (T=25.0) pk   0.2% (T=27.2)
+Spar     lindrag           | surge loc   1.9% (T=21.2) pk   1.1% (T=21.2) | heave loc   0.8% (T=30.0) pk   0.4% (T=21.2) | pitch loc   4.3% (T=21.2) pk   1.4% (T=21.7)
+Spar     Bv x0.01 (FDA.m)  | surge loc   2.7% (T=21.2) pk   0.6% (T=21.2) | heave loc   0.0% (T=20.1) pk   0.0% (T=21.2) | pitch loc   5.9% (T=21.2) pk   0.8% (T=21.2)
+Barge    lindrag           | surge loc   2.7% (T=19.0) pk   1.3% (T=19.5) | heave loc   0.5% (T=19.5) pk   0.5% (T=19.5) | pitch loc   1.9% (T=13.5) pk   0.4% (T=19.5)
+Barge    Bv x0.01 (FDA.m)  | surge loc   0.8% (T=19.5) pk   0.8% (T=19.5) | heave loc   1.1% (T=19.5) pk   1.0% (T=19.5) | pitch loc   0.7% (T=19.0) pk   0.6% (T=19.5)
+
+2. Normalisation
+================
+Semisub  |F_exc,3(T=30)| = 3.7158e+06 N/m, rho g A_wp = 5.1394e+06 N/m (ratio 0.723); stored |OUT.RAO.eta(3,T=30,b=0)| = 0.975
+Spar     |F_exc,3(T=30)| = 1.3157e+06 N/m, rho g A_wp = 2.0210e+06 N/m (ratio 0.651); stored |OUT.RAO.eta(3,T=30,b=0)| = 1.253
+Barge    |F_exc,3(T=30)| = 2.3688e+07 N/m, rho g A_wp = 2.7180e+07 N/m (ratio 0.872); stored |OUT.RAO.eta(3,T=30,b=0)| = 0.999
+
+Which recipe reproduces the stored OUT.RAO.eta? (relative error over all DOF, periods, headings;
+  F = stored Fexc or conj(Fexc), s = sign of i w (B+Bv), factor 1 or 0.5, and the original RAO_calc.m with filloutliers.)
+Semisub  best clean recipe: Bv=lindrag, s=+1, F=raw, factor 1.0 -> rel. err 1.19e-03
+Semisub  original RAO_calc.m, Bv=lindrag: rel. err 5.00e-01; with factor 2 (per zeta_a): 0.00e+00
+Semisub  original RAO_calc.m, Bv=x0.01: rel. err 5.66e-01; with factor 2 (per zeta_a): 5.33e-01
+Spar     best clean recipe: Bv=lindrag, s=+1, F=raw, factor 1.0 -> rel. err 0.00e+00
+Spar     original RAO_calc.m, Bv=lindrag: rel. err 5.00e-01; with factor 2 (per zeta_a): 0.00e+00
+Spar     original RAO_calc.m, Bv=x0.01: rel. err 1.61e+00; with factor 2 (per zeta_a): 3.10e+00
+Barge    best clean recipe: Bv=lindrag, s=+1, F=raw, factor 1.0 -> rel. err 2.42e-07
+Barge    original RAO_calc.m, Bv=lindrag: rel. err 5.00e-01; with factor 2 (per zeta_a): 0.00e+00
+Barge    original RAO_calc.m, Bv=x0.01: rel. err 7.39e-01; with factor 2 (per zeta_a): 1.02e+00
+
+filloutliers inside RAO_calc.m (applied repeatedly to ex_re, ex_im inside the period loop): change of Fexc
+Semisub  entries changed: 3 of 900; largest change 141.9% of max|F_yaw| (beta=0, T=3.6 s)
+Spar     entries changed: 0 of 900; largest change 0.0% of max|F_surge| (beta=0, T=30.0 s)
+Barge    entries changed: 1 of 900; largest change 55.9% of max|F_roll| (beta=0, T=3.6 s)
+
+3. Viscous damping B_v
+======================
+Bv(Frequency_Domain_Analysis.m) = diag([1e+03 1e+03 1e+03 1e+06 1e+06 1e+06]); Bv(plot_RAO_pressure.m) = diag([1e+06 1e+06 1e+06 1e+09 1e+09 1e+09]); lindrag = diag([1e+06 1e+06 1e+06 1e+09 1e+09 1e+09])
+Equivalent damping ratio zeta_j = Bv_jj / (2 sqrt(K_jj (M_jj + A_jj(w_j)))), with w_j from the iterated (E4);
+radiation ratio zeta_rad = B_jj(w_j) / (2 sqrt(...)); A, B held at w_min for w_j < w_min.
+         DOF      T_j (s)    zeta_lin  zeta_x0.01    zeta_rad  B_jj/Bv_jj
+Semisub  surge     114.39      33.05%     0.0331%      0.406%      0.0123
+Semisub  heave      15.31       3.99%     0.0040%      0.056%      0.0139
+Semisub  pitch      27.00       4.28%     0.0043%      0.003%    0.000715
+Spar     surge     143.42      26.36%     0.0264%      0.245%     0.00929
+Spar     heave      21.06       7.38%     0.0074%      0.060%     0.00807
+Spar     pitch      51.26       1.50%     0.0015%      0.032%      0.0216
+Barge    surge     110.32      34.27%     0.0343%      0.383%      0.0112
+Barge    heave       8.96       1.29%     0.0013%     13.513%        10.5
+Barge    pitch      20.08       4.02%     0.0040%      0.120%      0.0299
+
+Coupled pitch RAO peak (beta = 0) for the two B_v choices, fine grid T in [3, 30] s:
+Semisub  lindrag           max |RAO_5| =    3.867 deg/m at T = 27.01 s
+Semisub  Bv x0.01 (FDA.m)  max |RAO_5| = 1091.798 deg/m at T = 26.99 s
+Spar     lindrag           max |RAO_5| =    1.517 deg/m at T = 30.00 s
+Spar     Bv x0.01 (FDA.m)  max |RAO_5| =    3.817 deg/m at T = 30.00 s
+Barge    lindrag           max |RAO_5| =    6.147 deg/m at T = 19.61 s
+Barge    Bv x0.01 (FDA.m)  max |RAO_5| =  468.121 deg/m at T = 19.59 s
+
+4. Coupling: 1-DOF (E2) vs coupled (E1), pitch, beta = 0, Bv = lindrag
+======================================================================
+Spar     T =  30.00 s: |RAO_5| coupled   1.517 deg/m (phase    -1.6), 1-DOF   0.674 deg/m (phase   +91.5)
+Barge    T =  21.00 s: |RAO_5| coupled   3.364 deg/m (phase   +51.6), 1-DOF   7.291 deg/m (phase   +47.3)
+Barge    T =  21.18 s: |RAO_5| coupled   3.087 deg/m (phase   +54.6), 1-DOF   6.568 deg/m (phase   +52.3)
+Semisub  T =  27.00 s: |RAO_5| coupled   3.867 deg/m (phase   -14.0), 1-DOF   3.201 deg/m (phase   -19.7)
+Spar     T =  20.00 s: |RAO_5| coupled   0.436 deg/m (phase   -62.4), 1-DOF   0.303 deg/m (phase   +90.6)
+
+Coupling terms about O at T = 20 s (dimensional):
+Semisub  M_15 = +5.704e+07  A_15 = -9.760e+07  B_15 = +2.583e+05  K_15 = +0.0e+00  K_35 = +1.2e-08  | A_51/A_15 = 1.013
+Spar     M_15 = -1.549e+09  A_15 = -1.098e+09  B_15 = -2.602e+06  K_15 = +0.0e+00  K_35 = -6.7e-10  | A_51/A_15 = 1.000
+Barge    M_15 = +1.596e+08  A_15 = +5.891e+07  B_15 = +1.383e+06  K_15 = +0.0e+00  K_35 = -6.2e-09  | A_51/A_15 = 1.031
+
+5. Natural periods (s)
+======================
+(i) E4 with A_jj(w_min) (T = 30 s); (ii) one fixed-point step from (i); (iii) converged fixed point;
+(iv) E4 with A_jj(w_max); (v) coupled undamped eigenproblem det[K - w^2 (M + A(w))] = 0 (A held at A(w_min) below w_min);
+(vi) coupled eigenproblem with A(w_min) fixed; (vii) OUT.Tn; (viii) peak of coupled |RAO_j| in [3, 30] s, Bv = lindrag, beta = 0.
+
+Semisub
+DOF         (i)     (ii)    (iii)     (iv)      (v)     (vi)    (vii)   (viii)
+surge    114.39   114.39   114.39   103.95   114.39   114.39   114.39    26.70
+sway     114.37   114.37   114.37   103.93   114.37   114.37   114.37      NaN
+heave     15.30    15.31    15.31    15.09    15.31    15.30    15.30    15.65
+roll      27.08    27.08    27.08    26.96    27.06    27.06    27.08      NaN
+pitch     27.00    27.00    27.00    26.88    26.99    26.99    27.00    27.01
+yaw       62.63    62.63    62.63    56.22    62.64    62.64    62.63      NaN
+
+Spar
+DOF         (i)     (ii)    (iii)     (iv)      (v)     (vi)    (vii)   (viii)
+surge    143.42   143.42   143.42   138.92   149.02   149.02   143.42    29.83
+sway     143.41   143.41   143.41   138.91   149.00   149.00   143.41      NaN
+heave     21.06    21.06    21.06    21.06    21.06    21.06    21.06    21.43
+roll      51.29    51.29    51.29    51.20    31.55    31.55    51.29      NaN
+pitch     51.26    51.26    51.26    51.18    31.48    31.48    51.26      NaN
+yaw       10.22    10.22    10.22    10.22    10.18    10.17    10.22      NaN
+
+Barge
+DOF         (i)     (ii)    (iii)     (iv)      (v)     (vi)    (vii)   (viii)
+surge    110.32   110.32   110.32    97.65   110.40   110.40   110.32    20.35
+sway     110.32   110.32   110.32    97.65   110.40   110.40   110.32      NaN
+heave     10.75     9.28     8.96     9.30     8.96    10.75    10.75    10.22
+roll      20.13    20.15    20.15    19.97    19.64    19.64    20.13      NaN
+pitch     20.05    20.08    20.08    19.89    19.59    19.59    20.05    19.61
+yaw       30.11    30.11    30.11    28.32    30.13    30.13    30.11      NaN
+
+How was OUT.Tn computed? max relative difference to each candidate:
+Semisub  diag A(w_min) 0.0e+00 | diag A(w_max) 1.0e-01 | no A 3.0e-01 | coupled A(w_min) 8.2e-04 | diag iterated 1.0e-03
+Spar     diag A(w_min) 0.0e+00 | diag A(w_max) 3.1e-02 | no A 2.9e-01 | coupled A(w_min) 3.9e-01 | diag iterated 3.4e-04
+Barge    diag A(w_min) 0.0e+00 | diag A(w_max) 1.3e-01 | no A 5.1e-01 | coupled A(w_min) 2.4e-02 | diag iterated 1.7e-01
+
+exercise_dynamics.m uses rounded data: compare with Mmatrix / Kmatrix (semisub)
+M_55 script 4.3207e+10 vs Mmatrix 4.2784e+10 (+0.99%); K_55 script 2.7133e+09 vs Kmatrix 2.7188e+09 (-0.20%); T_5 script 27.14 s vs 27.00 s
+K_55 split (N m/rad): K_hs,55 + K_g,55 + K_m,55
+Semisub  +3.2782e+09 -5.5942e+08 +0.0000e+00 = +2.7188e+09
+Spar     -1.1109e+10 +1.5194e+10 +0.0000e+00 = +4.0854e+09
+Barge    +5.4587e+09 -1.5647e+09 +0.0000e+00 = +3.8940e+09
+
+6. Waves: finite-depth dispersion w^2 = g k tanh(kh)
+====================================================
+ T (s)  h (m)   L deep (m)        L (m)       kh     L/L_deep
+   5.0    100         39.0         39.0   16.103       1.0000
+  10.0    100        156.1        156.0    4.028       0.9994
+  15.0    100        351.2        335.0    1.875       0.9541
+  20.0    100        624.3        521.4    1.205       0.8352
+  27.0    100       1137.8        767.4    0.819       0.6744
+  30.0    100       1404.7        869.1    0.723       0.6187
+   5.0    200         39.0         39.0   32.205       1.0000
+  10.0    200        156.1        156.1    8.051       1.0000
+  15.0    200        351.2        350.6    3.584       0.9985
+  20.0    200        624.3        605.0    2.077       0.9691
+  27.0    200       1137.8        976.6    1.287       0.8583
+  30.0    200       1404.7       1130.3    1.112       0.8047
+Decay factor at the semisub keel (z = -18 m, h = 100 m, T = 30 s): finite depth k: 0.928, deep-water k (as PlotPressure.m): 0.969
+
+7. Pressure data
+================
+See 1(b), 1(c): normalisation of p_R and p_D, and the frequency order. Point counts and sizes:
+Semisub  XYZ 6828 rows = 1707 panels x 4 vertices (first vertex repeated for triangles); p_D [6828 3 50], p_R [6828 6 50]
+         panels with |y| <= 2 m: 184; centroid y range [-49.7, 49.7]
+Spar     XYZ 5508 rows = 1377 panels x 4 vertices (first vertex repeated for triangles); p_D [5508 3 50], p_R [5508 6 50]
+         panels with |y| <= 2 m: 243; centroid y range [-7.9, 7.9]
+Barge    XYZ 3608 rows = 902 panels x 4 vertices (first vertex repeated for triangles); p_D [3608 3 50], p_R [3608 6 50]
+         panels with |y| <= 2 m: 64; centroid y range [-26.0, 26.0]
+
+8. Added mass magnitudes
+========================
+Semisub  A_11(T=30) = 1.168e+07 kg, A_11(T=3) = 6.886e+06 kg, rho V0 = 1.586e+07 kg; A_33(T=30) = 1.460e+07 kg; A_55(T=30) = 7.423e+09 kg m^2
+Spar     A_11(T=30) = 2.165e+07 kg, A_11(T=3) = 1.898e+07 kg, rho V0 = 2.164e+07 kg; A_33(T=30) = 1.073e+06 kg; A_55(T=30) = 7.236e+10 kg m^2
+Barge    A_11(T=30) = 6.216e+06 kg, A_11(T=3) = 6.705e+05 kg, rho V0 = 1.940e+07 kg; A_33(T=30) = 6.023e+07 kg; A_55(T=30) = 5.378e+09 kg m^2
+
+9. Corrected RAOs: conj(data), +i w, RAO = Xi/zeta_a, Bv = lindrag, beta = 0, makima in w
+=========================================================================================
+
+Semisub
+ T (s) | surge |RAO| m/m, phase deg    | heave |RAO| m/m, phase deg    | pitch |RAO| deg/m, phase deg 
+  coupled 6x6 (E1)
+  10.0 |       0.3821        -64.9    |       0.3461         -5.9    |       0.1721       +121.3
+  15.0 |       0.7604        -80.5    |       0.8797       -104.8    |       0.1521       -148.0
+  20.0 |       1.0410        -81.2    |       1.0374         -7.6    |       0.4455       -109.0
+  27.0 |       1.4382        -75.5    |       0.9850         -3.7    |       3.8670        -14.0
+  30.0 |       1.5482        -77.5    |       0.9759         -3.0    |       1.5124        +55.9
+  1-DOF (E2)
+  10.0 |       0.3878        -65.1    |       0.3455         -5.8    |       0.1962       +117.0
+  15.0 |       0.7583        -80.3    |       0.8839       -104.7    |       0.1469       -168.0
+  20.0 |       1.0301        -81.0    |       1.0379         -7.6    |       0.3588       -117.8
+  27.0 |       1.4102        -79.3    |       0.9805         -3.6    |       3.2013        -19.7
+  30.0 |       1.5801        -78.3    |       0.9752         -3.0    |       1.2618        +51.4
+
+Spar
+ T (s) | surge |RAO| m/m, phase deg    | heave |RAO| m/m, phase deg    | pitch |RAO| deg/m, phase deg 
+  coupled 6x6 (E1)
+  10.0 |       0.4673        -85.3    |       0.0021       +163.8    |       0.2170        -83.6
+  15.0 |       0.7929        -80.3    |       0.1365       -167.8    |       0.3187        -74.7
+  20.0 |       1.0968        -74.3    |       1.8345       -124.6    |       0.4364        -62.4
+  27.0 |       1.7565        -53.6    |       1.4339        -16.5    |       0.9722        -33.2
+  30.0 |       2.0035        -26.5    |       1.2622        -11.6    |       1.5174         -1.6
+  1-DOF (E2)
+  10.0 |       0.2414        -90.4    |       0.0019       -170.8    |       0.0539        +85.7
+  15.0 |       0.4613        -87.0    |       0.1359       -167.0    |       0.1694        +89.8
+  20.0 |       0.6579        -85.8    |       1.8306       -124.4    |       0.3031        +90.6
+  27.0 |       0.9283        -84.1    |       1.4299        -16.4    |       0.5381        +91.2
+  30.0 |       1.0472        -83.4    |       1.2574        -11.6    |       0.6738        +91.5
+
+Barge
+ T (s) | surge |RAO| m/m, phase deg    | heave |RAO| m/m, phase deg    | pitch |RAO| deg/m, phase deg 
+  coupled 6x6 (E1)
+  10.0 |       0.5140        -76.5    |       1.0438        -14.8    |       0.2511        -82.3
+  15.0 |       0.7384        -84.6    |       1.0010         -1.8    |       0.9459        -84.7
+  20.0 |       1.5970       -112.7    |       1.0004         -0.9    |       5.6169        +19.0
+  27.0 |       1.6085        -81.0    |       0.9989         -0.6    |       0.8533        +75.4
+  30.0 |       1.7449        -79.3    |       0.9991         -0.5    |       0.6383        +76.7
+  1-DOF (E2)
+  10.0 |       0.5484        -77.2    |       1.0447        -14.7    |       0.4793        -83.8
+  15.0 |       0.8794        -84.1    |       1.0011         -1.8    |       1.4907        -82.3
+  20.0 |       1.1207        -82.7    |       0.9984         -0.9    |      10.7165         -5.9
+  27.0 |       1.4826        -79.9    |       0.9988         -0.6    |       1.4501        +82.2
+  30.0 |       1.6492        -78.6    |       0.9990         -0.5    |       1.0589        +84.3
+
+10. Other checks
+================
+Semisub  min diag B / max diag B per DOF: [0.00153 0.00153 0.000142 0.000714 0.000708 2.22e-07]
+         min diag A > 0: 1; max rel. asymmetry A 6.0e-04, B 6.6e-02
+         |RAO_3| at T = 30 s: 0.976, at T = 3 s: 0.0003
+         local minima of |F_exc,3| (beta = 0): T = [14 6.86 3.55] s, |F| = [1.81e+05 1.44e+06 2.17e+04] N/m
+         max |F_exc,6| (beta = 0, 45): 5.60e+05, 1.71e+08 N m/m
+         roughness of B_jj(T) (max |2nd diff| / range): [0.77 0.77 0.73 0.2 0.2 0.58]
+Spar     min diag B / max diag B per DOF: [0.00312 0.00311 0.000724 0.00133 0.00122 3.79e-05]
+         min diag A > 0: 1; max rel. asymmetry A 3.7e-05, B 6.6e-01
+         |RAO_3| at T = 30 s: 1.262, at T = 3 s: 0.0001
+         local minima of |F_exc,3| (beta = 0): T = [9.06 3.55] s, |F| = [701 3.25e+03] N/m
+         max |F_exc,6| (beta = 0, 45): 8.93e+03, 9.49e+03 N m/m
+         roughness of B_jj(T) (max |2nd diff| / range): [0.088 0.088 0.016 0.039 0.039 0.4]
+Barge    min diag B / max diag B per DOF: [0.00197 0.00197 -0.0445 -0.39 -0.383 -6.63e-10]
+         B_33 < 0 at T = [3.55 3] s (min -4.93e+05)
+         B_44 < 0 at T = [4.65 4.1 3.55] s (min -2.83e+08)
+         B_55 < 0 at T = [4.65 4.1 3.55] s (min -2.79e+08)
+         B_66 < 0 at T = [27.2 23.4 22.8] s (min -1.6)
+         min diag A > 0: 1; max rel. asymmetry A 3.0e-03, B 3.5e-02
+         |RAO_3| at T = 30 s: 0.999, at T = 3 s: 0.0016
+         local minima of |F_exc,3| (beta = 0): T = 4.1 s, |F| = 8.74e+05 N/m
+         max |F_exc,6| (beta = 0, 45): 3.47e+04, 1.40e+05 N m/m
+         roughness of B_jj(T) (max |2nd diff| / range): [0.13 0.13 0.12 0.49 0.48 0.51]
+
+JONSWAP (JSpectrum.m): 4 sqrt(m0) / Hs for a few sea states (m0 = int S dw, w in [0.01, 10] rad/s):
+   Hs =  2.0 m, Tp =  6.0 s: JSpectrum (vector w) 4 sqrt(m0)/Hs = 0.8660; JSpectrum (scalar w) 0.9997; reference 0.9997
+   Hs =  5.0 m, Tp = 10.0 s: JSpectrum (vector w) 4 sqrt(m0)/Hs = 0.9087; JSpectrum (scalar w) 0.9986; reference 0.9986
+   Hs = 10.0 m, Tp = 14.0 s: JSpectrum (vector w) 4 sqrt(m0)/Hs = 0.9005; JSpectrum (scalar w) 0.9988; reference 0.9988
+   Cause: gammaAlpha uses "/" (mrdivide) instead of "./": with a vector w the exponent collapses to one scalar.
+
+First irregular frequency estimates (interior Dirichlet eigenvalue of the waterplane, w^2 = g kappa coth(kappa d)):
+   Barge (52 m square, d = 7 m)                  T_irr = 5.02 s
+   Semisub column (D = 13 m, d = 18 m)           T_irr = 3.30 s
+   Semisub centre column (D = 12 m, d = 18 m)    T_irr = 3.17 s
+   Spar (D = 16 m, d = 105 m)                    T_irr = 3.66 s
+
+Done.

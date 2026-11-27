@@ -1,0 +1,56 @@
+<!doctype html>
+<!-- Check of Exercise 0 (reading the hydrodynamic coefficients): the expected answers, computed from
+     docs/js/hydro.js and the data as in docs/js/app.js, against the values of the exercise text.
+     Open by double-click or through tools/serve.ps1 (no Node needed). -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Exercise 0 check</title>
+  <style>
+    body { font: 14px/1.4 system-ui, sans-serif; margin: 20px; }
+    table { border-collapse: collapse; margin: 10px 0 20px; }
+    td, th { border-bottom: 1px solid #ccc; padding: 3px 10px; text-align: right; }
+    th:first-child, td:first-child { text-align: left; }
+    .pass { color: #1a7f37; font-weight: 700; } .fail { color: #b42318; font-weight: 700; }
+  </style>
+  <script src="../docs/js/hydro.js"></script>
+  <script src="../docs/data/semisub.js"></script>
+  <script src="../docs/data/spar.js"></script>
+  <script src="../docs/data/barge.js"></script>
+</head>
+<body>
+  <h1>Exercise 0: expected answers</h1>
+  <div id="out"></div>
+  <script>
+    const H = window.WOEP_HYDRO, TP = 2 * Math.PI, J = 2, rows = [];
+    const m = {}; for (const k of ["semisub", "spar", "barge"]) m[k] = H.createModel(window.WOEP_DATA[k]);
+    // check: |value - expected| within the tolerance of the exercise (rel and/or abs)
+    const add = (what, v, e, rel, abs = 0) => rows.push({ what, v, e, ok: Math.abs(v - e) <= Math.max(rel * Math.abs(e), abs) });
+    const ratio = (k) => m[k].coeffs(TP / 10).A[J][J] / m[k].M[J][J];
+    add("Q1 semisub A33/M33 at 10 s", ratio("semisub"), 0.957, 0.02);
+    add("Q2 barge A33/M33 at 10 s", ratio("barge"), 1.96, 0.02);
+    const rs = { semisub: ratio("semisub"), spar: ratio("spar"), barge: ratio("barge") };
+    const smallest = Object.keys(rs).reduce((a, b) => (rs[b] < rs[a] ? b : a));
+    rows.push({ what: "Q3 smallest ratio: spar (0.049)", v: `${smallest} (${rs[smallest].toFixed(4)})`, e: "spar", ok: smallest === "spar" && Math.abs(rs.spar - 0.049) <= 0.02 * 0.049 });
+    const B10 = m.semisub.coeffs(TP / 10).Brad[J][J], B30 = m.semisub.coeffs(TP / 30).Brad[J][J];
+    rows.push({ what: "Q4 B33(30 s) much smaller than B33(10 s) (1.05e5 vs 8.32e5)", v: `${B30.toExponential(3)} / ${B10.toExponential(3)}`, e: "much smaller", ok: B30 / B10 < 0.5 && Math.abs(B30 / 1.05e5 - 1) < 0.01 && Math.abs(B10 / 8.32e5 - 1) < 0.01 });
+    // Q5: same display grid as the plot (3 to 30 s, 0.05 s)
+    let best = null;
+    for (let T = 10; T <= 20.0001; T += 0.05) { const c = m.semisub.coeffs(TP / T), f = Math.hypot(c.Fexc.re[J], c.Fexc.im[J]); if (!best || f < best.f) best = { T, f }; }
+    add("Q5 period of the minimum of |F_exc,3| (s)", best.T, 14.3, 0.03, 0.4);
+    let pt = null;
+    m.semisub.T.forEach((T, i) => { if (T >= 10 && T <= 20) { const c = m.semisub.coeffs(m.semisub.w[i]), f = Math.hypot(c.Fexc.re[J], c.Fexc.im[J]); if (!pt || f < pt.f) pt = { T, f }; } });
+    add("Q5 at the computed points (s), accepted too", pt.T, 14.3, 0.03, 0.4);
+    const np = m.semisub.naturalPeriods()[J];
+    add("After block: heave natural period (s)", np.Tconv, 15.3, 0.02);
+    let pk = null;
+    for (let T = 3; T <= 30.0001; T += 0.05) { const r = m.semisub.rao(TP / T), a = Math.hypot(r.coupled.re[J], r.coupled.im[J]); if (!pk || a > pk.v) pk = { T, v: a }; }
+    add("After block: heave RAO peak (m/m)", pk.v, 1.6, 0.03);
+    const nf = rows.filter((r) => !r.ok).length;
+    const f = (x) => typeof x === "number" ? (+x.toPrecision(5)).toString() : x;
+    document.getElementById("out").innerHTML = `<p class="${nf ? "fail" : "pass"}">${rows.length - nf} of ${rows.length} checks passed</p><table><tr><th>check</th><th>computed</th><th>expected</th><th>result</th></tr>` +
+      rows.map((r) => `<tr><td>${r.what}</td><td>${f(r.v)}</td><td>${f(r.e)}</td><td class="${r.ok ? "pass" : "fail"}">${r.ok ? "PASS" : "FAIL"}</td></tr>`).join("") + "</table>";
+    window.EX0_CHECK = rows;
+  </script>
+</body>
+</html>

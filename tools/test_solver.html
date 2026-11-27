@@ -1,0 +1,118 @@
+<!doctype html>
+<!-- Agreement test: docs/js/hydro.js against the MATLAB reference tools/ref_solver.js
+     (written by tools/test_solver.m). Open through tools/serve.ps1 or by double-click. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Solver agreement test</title>
+  <style>
+    body { font: 14px/1.4 system-ui, sans-serif; margin: 20px; }
+    table { border-collapse: collapse; margin: 10px 0 20px; }
+    td, th { border-bottom: 1px solid #ccc; padding: 3px 10px; text-align: right; }
+    th:first-child, td:first-child { text-align: left; }
+    .pass { color: #1a7f37; font-weight: 700; } .fail { color: #b42318; font-weight: 700; }
+  </style>
+  <script src="../docs/js/hydro.js"></script>
+  <script src="../docs/data/semisub.js"></script>
+  <script src="../docs/data/spar.js"></script>
+  <script src="../docs/data/barge.js"></script>
+  <script src="ref_solver.js"></script>
+</head>
+<body>
+  <h1>hydro.js vs MATLAB reference</h1>
+  <p id="meta"></p>
+  <div id="out"></div>
+  <pre id="json" style="display:none"></pre>
+  <script>
+    const H = window.WOEP_HYDRO, R = window.WOEP_REF, TOL = 1e-6;
+    const rows = [];
+    const add = (what, err, note = "") => rows.push({ what, err, note, ok: err < TOL });
+    const DOFN = H.DOF;
+    for (const key of ["semisub", "spar", "barge"]) {
+      const m = H.createModel(window.WOEP_DATA[key]), r = R[key];
+      // RAO: error per DOF relative to the max |RAO_j| over the period list
+      for (const mode of ["coupled", "single"]) {
+        const reK = mode === "coupled" ? "re" : "re1", imK = mode === "coupled" ? "im" : "im1";
+        const errs = new Array(6).fill(0), scale = new Array(6).fill(0);
+        r.T.forEach((T, q) => {
+          const x = m.rao(2 * Math.PI / T)[mode];
+          for (let j = 0; j < 6; j++) {
+            const er = Math.hypot(x.re[j] - r[reK][q][j], x.im[j] - r[imK][q][j]);
+            errs[j] = Math.max(errs[j], er);
+            scale[j] = Math.max(scale[j], Math.hypot(r[reK][q][j], r[imK][q][j]));
+          }
+        });
+        const allScale = Math.max(...scale);
+        for (const j of [0, 2, 4]) add(`${key} RAO ${mode === "coupled" ? "(E1) coupled" : "(E2) 1-DOF"} ${DOFN[j]}`, errs[j] / scale[j], `${r.T.length} periods`);
+        add(`${key} RAO ${mode} sway, roll, yaw (rel. to max of all DOF)`, Math.max(errs[1], errs[3], errs[5]) / allScale, "zero for head waves");
+      }
+      // natural periods
+      const np = m.naturalPeriods();
+      let e4 = 0, ec = 0;
+      np.forEach((o, j) => {
+        e4 = Math.max(e4, Math.abs(o.T0 / r.natural[j][0] - 1), Math.abs(o.T1 / r.natural[j][1] - 1), Math.abs(o.Tconv / r.natural[j][2] - 1));
+        ec = Math.max(ec, Math.abs(o.Tcoupled / r.coupled[j] - 1));
+      });
+      add(`${key} natural periods (E4), one step, converged`, e4, "6 DOF");
+      add(`${key} coupled eigen-periods (3x3 subsystems)`, ec, np.map((o) => o.Tcoupled.toFixed(2)).join(" / ") + " s");
+      const e6 = Math.max(...np.map((o, j) => typeof r.coupled6[j] === "number" ? Math.abs(o.Tcoupled / r.coupled6[j] - 1) : 0));
+      rows.push({ what: `${key} info: coupled periods, 3x3 subsystems vs full 6x6 (MATLAB)`, err: e6, ok: true, note: "Nemoh A cross terms; not a test" });
+    }
+    const d = R.dispersion;
+    add("dispersion relation k", Math.max(...d.T.map((T, i) => Math.abs(H.wavenumber(2 * Math.PI / T, d.h[i], 9.80665) / d.k[i] - 1))), "6 cases");
+    const J = R.jonswap, Sj = H.jonswap(J.Hs, J.Tp, J.w).S;
+    add("JONSWAP S(w)", Math.max(...Sj.map((s, i) => Math.abs(s / J.S[i] - 1))), "Hs 5 m, Tp 10 s");
+    const nFail = rows.filter((r) => !r.ok).length;
+    document.getElementById("meta").innerHTML = `Reference generated ${R.meta.generated} (MATLAB ${R.meta.matlab}). Tolerance ${TOL}. ` +
+      (nFail ? `<span class="fail">${nFail} FAILED</span>` : `<span class="pass">ALL ${rows.length} PASSED</span>`);
+    document.getElementById("out").innerHTML = "<table><tr><th>Check</th><th>max relative error</th><th>result</th><th>note</th></tr>" +
+      rows.map((r) => `<tr><td>${r.what}</td><td>${r.err.toExponential(2)}</td><td class="${r.ok ? "pass" : "fail"}">${r.ok ? "pass" : "FAIL"}</td><td>${r.note}</td></tr>`).join("") + "</table>";
+    document.getElementById("json").textContent = JSON.stringify(rows);
+
+    // ------------------------------------------------ physical sanity checks
+    const san = [];
+    const S = (what, value, ok, note) => san.push({ what, value, ok, note });
+    const deg = 180 / Math.PI;
+    for (const key of ["semisub", "spar", "barge"]) {
+      const m = H.createModel(window.WOEP_DATA[key]), d = window.WOEP_DATA[key];
+      const r30 = m.rao(m.wMin), r3 = m.rao(m.wMax);
+      const h30 = Math.hypot(r30.coupled.re[2], r30.coupled.im[2]), h3 = Math.hypot(r3.coupled.re[2], r3.coupled.im[2]);
+      const np = m.naturalPeriods();
+      const qs = h30 / (1 - Math.pow(np[2].Tconv / 30, 2));   // undamped 1-DOF amplification at 30 s
+      S(`${key}: heave |RAO3| at T = 30 s`, h30.toFixed(3), key === "spar" ? Math.abs(h30 - 1) < 0.3 : Math.abs(h30 - 1) < 0.05,
+        key === "spar" ? `T3 = ${np[2].Tconv.toFixed(1)} s is close to 30 s: dynamic amplification 1/(1-(T3/T)^2) = ${(1 / (1 - Math.pow(np[2].Tconv / 30, 2))).toFixed(2)}` : "tends to 1");
+      S(`${key}: heave |RAO3| at T = 3 s`, h3.toExponential(1), h3 < 0.01, "tends to 0");
+      let finite = true, mx = [0, 0, 0];
+      for (let T = 3; T <= 30; T += 0.05) { const r = m.rao(2 * Math.PI / T); [0, 1, 5].forEach((j, q) => { const a = Math.hypot(r.coupled.re[j], r.coupled.im[j]); if (!isFinite(a)) finite = false; mx[q] = Math.max(mx[q], a); }); }
+      S(`${key}: surge, sway, yaw finite (K_m diag ${[0, 1, 5].map((j) => d.Km[j][j].toExponential(2)).join(", ")})`, `max |RAO| ${mx.map((v) => v.toExponential(1)).join(", ")}`, finite && d.Km[0][0] > 0 && d.Km[1][1] > 0 && d.Km[5][5] > 0, "");
+      for (const j of [2, 4]) {
+        let best = null;
+        const Ts = []; for (let T = 3; T <= 30.0001; T += 0.02) Ts.push(T);
+        const a = Ts.map((T) => { const r = m.rao(2 * Math.PI / T); return Math.hypot(r.coupled.re[j], r.coupled.im[j]); });
+        for (let i = 1; i < a.length - 1; i++) if (a[i] > a[i - 1] && a[i] >= a[i + 1] && (!best || a[i] > best.v)) best = { T: Ts[i], v: a[i] };
+        const Te = np[j].Tcoupled;
+        if (!best || Te > 30) S(`${key}: ${H.DOF[j]} RAO peak vs coupled eigen-period`, `eigen-period ${Te.toFixed(2)} s`, Te > 30, "eigen-period beyond 30 s: no peak in range");
+        else S(`${key}: ${H.DOF[j]} RAO peak vs coupled eigen-period`, `${best.T.toFixed(2)} s vs ${Te.toFixed(2)} s`, Math.abs(best.T / Te - 1) < 0.15, key === "barge" && j === 2 ? "heavily damped (radiation): broad peak" : "");
+      }
+      // phase checks at the longest period (e^{+iwt}, beta = 0)
+      const fk = Math.atan2(d.Ffk.im[0][0], d.Ffk.re[0][0]) * deg, f3 = Math.atan2(d.Fexc.im[0][2], d.Fexc.re[0][2]) * deg;
+      S(`${key}: phase of F_FK,1 at T = 30 s (expect +90 deg)`, fk.toFixed(2) + " deg", Math.abs(fk - 90) < 2, "surge FK force leads zeta by 90 deg");
+      S(`${key}: phase of F_exc,3 at T = 30 s (expect ~0 deg)`, f3.toFixed(2) + " deg", Math.abs(f3) < 3, "heave excitation in phase with zeta");
+      const neg = [];
+      d.B.forEach((row, i) => [0, 1, 2, 3, 4, 5].forEach((j) => { if (row[7 * j] < -1e-6 * Math.max(...d.B.map((r) => Math.abs(r[7 * j])))) neg.push(`B${j + 1}${j + 1} at ${d.T[i].toFixed(2)} s`); }));
+      S(`${key}: radiation damping B_jj >= 0`, neg.length ? neg.join(", ") : "all >= 0", key === "barge" ? neg.every((s) => +s.split(" at ")[1].split(" ")[0] < 5) : neg.length === 0,
+        key === "barge" ? "known: irregular frequencies below 5 s (shaded in the tool)" : "");
+    }
+    const k10 = H.wavenumber(2 * Math.PI / 10, 1e4, 9.80665);
+    const Ld = 9.80665 * 100 / (2 * Math.PI);
+    S("dispersion: lambda at T = 10 s, deep water (h = 10 km)", (2 * Math.PI / k10).toFixed(2) + " m", Math.abs(2 * Math.PI / k10 / Ld - 1) < 1e-9, `g T^2 / 2 pi = ${Ld.toFixed(2)} m`);
+    const k100 = H.wavenumber(2 * Math.PI / 10, 100, 9.80665);
+    S("dispersion: lambda at T = 10 s, h = 100 m", (2 * Math.PI / k100).toFixed(2) + " m", Math.abs(2 * Math.PI / k100 - Ld) < 0.2, `kh = ${(k100 * 100).toFixed(2)}: practically deep water`);
+    const nBad = san.filter((s) => !s.ok).length;
+    document.getElementById("out").insertAdjacentHTML("beforeend", `<h2>Physical sanity checks ${nBad ? `<span class="fail">${nBad} FAILED</span>` : '<span class="pass">all passed</span>'}</h2>` +
+      "<table><tr><th>Check</th><th>value</th><th>result</th><th>note</th></tr>" +
+      san.map((s) => `<tr><td>${s.what}</td><td>${s.value}</td><td class="${s.ok ? "pass" : "fail"}">${s.ok ? "pass" : "FAIL"}</td><td>${s.note}</td></tr>`).join("") + "</table>");
+    window.SANITY = san;
+  </script>
+</body>
+</html>
